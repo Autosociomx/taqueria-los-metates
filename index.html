@@ -1323,7 +1323,7 @@ html.lite .t3 .big,html.lite .t3 .ck,html.lite .folio-box.show,html.lite .qnum.t
         <div class="folio-head"><span class="okb"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></span><div><small>Tu folio</small><div class="folio" id="folioText">LM-0000</div></div></div>
         <p class="folio-closed" id="folioClosed" hidden></p>
         <pre id="orderText"></pre>
-        <p class="folio-tip">Tu pedido quedó <strong>ENVIADO</strong> con este folio, pero todavía <strong>no está confirmado</strong>. Así sigue:<br>1 · El negocio te confirma por WhatsApp.<br>2 · Preparan tu pedido.<br>3 · Sale el mandadito a tu casa.<br>Si no te confirman en unos minutos, llámalos con el botón de abajo.</p>
+        <p class="folio-tip">Tu <strong>folio quedó generado</strong>, pero tu pedido todavía <strong>no se envía</strong>: mándalo con el botón verde de WhatsApp de abajo. Así sigue:<br>1 · Lo envías por WhatsApp con el botón verde.<br>2 · El negocio te confirma por WhatsApp.<br>3 · Preparan tu pedido y sale el mandadito a tu casa.<br>Si no te confirman en unos minutos, llámalos con el botón de abajo.</p>
         <div class="folio-acts">
           <a class="b3 green block" id="btnWhats" href="#" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-wa"/></svg>Enviar mi pedido por WhatsApp</a>
           <p class="folio-biz" style="margin:0">¿No te confirmaron en unos minutos? Llama al negocio:</p>
@@ -3218,7 +3218,7 @@ html.lite .t3 .big,html.lite .t3 .ck,html.lite .folio-box.show,html.lite .qnum.t
       custLoc = {lat: pos.coords.latitude.toFixed(6), lng: pos.coords.longitude.toFixed(6)};
       $("btnLocText").textContent = "Ubicación compartida ✓ · Cambiar";
       locStatus.textContent = "Ubicación lista: se enviará con tu pedido para que el repartidor llegue directo.";
-      if(folio){ $("orderText").textContent = buildOrderText(); refreshWa(); }
+      alEditarDatos();
     }, function(){
       custLoc = null;
       locStatus.textContent = "No se pudo obtener tu ubicación. Puedes seguir solo con tu dirección escrita, sin problema.";
@@ -3347,6 +3347,11 @@ html.lite .t3 .big,html.lite .t3 .ck,html.lite .folio-box.show,html.lite .qnum.t
   }
   $("btnConfirm").addEventListener("click", function(){
     if(cartCount()===0){ showToast("Agrega algo del menú primero"); goTo($("menu")); return; }
+    if(!$("custName").value.trim()){
+      showToast("Te falta tu nombre para poder confirmar");
+      $("custName").focus();
+      return;
+    }
     var telDigits = $("custPhone").value.replace(/\D/g, "");
     if(telDigits && telDigits.length !== 10){
       showToast("Tu teléfono debe tener 10 dígitos: complétalo para poder confirmar");
@@ -3367,9 +3372,9 @@ html.lite .t3 .big,html.lite .t3 .ck,html.lite .folio-box.show,html.lite .qnum.t
     refreshWa();
     $("folioBox").classList.add("show");
     var oi = openInfo(), fc = $("folioClosed");
-    if(!oi.open){ fc.hidden = false; fc.textContent = "⏰ " + oi.text + " Tu pedido queda enviado; en cuanto abran te lo confirman por WhatsApp y sale tu mandadito."; }
+    if(!oi.open){ fc.hidden = false; fc.textContent = "⏰ " + oi.text + " Tu folio queda generado; en cuanto abran, envíalo por WhatsApp y te lo confirman."; }
     else { fc.hidden = true; fc.textContent = ""; }
-    showToast("Pedido ENVIADO con folio " + folio + ". Falta que el negocio lo confirme por WhatsApp.");
+    showToast("Folio " + folio + " generado. Ahora envíalo por WhatsApp con el botón verde; falta que el negocio lo confirme.");
     updateJourney();
     goTo($("folioBox"));
   });
@@ -3386,8 +3391,30 @@ html.lite .t3 .big,html.lite .t3 .ck,html.lite .folio-box.show,html.lite .qnum.t
       document.body.removeChild(ta);
     }
   });
+  /* Si el cliente edita sus datos DESPUÉS de generar el folio y quedan
+     incompletos, el folio se invalida y el botón de WhatsApp se apaga:
+     así nadie puede enviar un pedido sin nombre, sin dirección o con
+     un teléfono a medias. */
+  function datosCompletos(){
+    if(!$("custName").value.trim()) return false;
+    var td = $("custPhone").value.replace(/\D/g, "");
+    if(td && td.length !== 10) return false;
+    if(!$("custAddress").value.trim() && !custLoc) return false;
+    return true;
+  }
+  function alEditarDatos(){
+    if(!folio) return;
+    if(datosCompletos()){ $("orderText").textContent = buildOrderText(); refreshWa(); }
+    else {
+      folio = null;
+      $("folioBox").classList.remove("show");
+      $("btnWhats").setAttribute("href", "#");
+      showToast("Cambiaste tus datos: completa lo que falta y genera tu folio de nuevo");
+      updateJourney();
+    }
+  }
   ["custName","custNotes","custAddress","custRef","custPhone"].forEach(function(id){
-    $(id).addEventListener("input", function(){ if(folio){ $("orderText").textContent = buildOrderText(); refreshWa(); } });
+    $(id).addEventListener("input", alEditarDatos);
   });
 
   /* ===== ¿ABIERTO AHORA? (hora de Tepic) ===== */
