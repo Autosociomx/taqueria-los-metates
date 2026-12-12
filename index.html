@@ -4117,7 +4117,13 @@ var CUSTOM = {
   function showBatchScreen(it){
     wzKey = "batch";
     wzScreen.setAttribute("data-key", "batch");
+    /* el taco recién guardado se muestra con su configuración y precio: si un toque
+       cayó mal, el cliente lo ve aquí mismo y no hasta el cobro (voto de Miguel, 11 dic 2026) */
+    var ltB = (lastTaco && lastTaco.choices) || {}, tB = "", cB = "";
+    choicesParts(it, ltB).forEach(function(x){ if(x.indexOf("Tortilla:") === 0) tB = x.slice(10); if(x.indexOf("Carne:") === 0) cB = x.slice(7); });
+    var resumenB = (tB || cB) ? "<p class='wz-hint'><span>✔ Así quedó el taco " + batch.done + ": <b>" + esc(tB) + (tB && cB ? " · " : "") + esc(cB) + "</b> — " + money(computeUnit(it, ltB, (lastTaco && lastTaco.keys) || [])) + "</span></p>" : "";
     wzScreen.innerHTML = "<div class='wz-q'>" + em("🌮") + "<h3 id='wzQ' tabindex='-1'>Taco " + batch.done + " de " + batch.total + " listo</h3></div>"
+      + resumenB
       + "<p class='wz-hint'><span>¿Cómo va el taco " + (batch.done + 1) + " de " + batch.total + "?</span></p>"
       + "<div class='opts'><button type='button' class='t3' id='wzIgual'><span>Igual al anterior</span></button>"
       + "<button type='button' class='t3' id='wzDiferente'><span>Armarlo diferente</span></button></div>";
