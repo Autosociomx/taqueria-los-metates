@@ -2943,15 +2943,17 @@ var CUSTOM = {
             var barraB = choices.barra || [];
             if(barraB.length) parts.push("De la barra: " + barraB.join(", "));
           } else {
-            /* tacos, quesadillas y demás: una sola barra, una sola línea */
-            var NOM = {suave:"Salsa suave", picante:"Salsa enchilosa", guacamole:"Guacamole"};
+            /* tacos, quesadillas y demás: líquidas cortas en su línea y la barra en la suya,
+               para que el mensaje no llegue revuelto (corrección de Miguel, 11 dic 2026) */
+            var NOM = {suave:"Suave", picante:"Enchilosa", guacamole:"Guacamole"};
             var casa1 = CASA_BARRA[item.custom] || [], barra1 = choices.barra || [];
             if(casa1.length){
               var quita1 = casa1.filter(function(n){ return barra1.indexOf(n) < 0; });
               parts.push(quita1.length ? "Sin " + quita1.join(", ").toLowerCase() : "Con pepino, rábanos y limón");
             }
-            var todo = arr.map(function(v){ return NOM[v] || v; }).concat(barra1.filter(function(n){ return casa1.indexOf(n) < 0; }));
-            if(todo.length) parts.push("Salsas: " + todo.join(", "));
+            if(arr.length) parts.push("Salsas: " + arr.map(function(v){ return NOM[v] || v; }).join(", "));
+            var barraSinCasa = barra1.filter(function(n){ return casa1.indexOf(n) < 0; });
+            if(barraSinCasa.length) parts.push("De la barra: " + barraSinCasa.join(", "));
           }
         }
         else if(arr.length) parts.push(s.short + ": " + arr.map(function(v){ return optLabel(s, v); }).join(", "));
@@ -2991,7 +2993,7 @@ var CUSTOM = {
       /* «Van: …» se pega a la línea de salsas aunque «De la barra» quede en medio */
       var k = -1;
       for(var j = out.length - 1; j >= 0; j--){ if(out[j].indexOf("Salsas líquidas:") === 0 || out[j].indexOf("Salsas:") === 0){ k = j; break; } }
-      if(x.indexOf("Van: ") === 0 && k >= 0) out[k] += " (" + x.slice(5).toLowerCase() + ")";
+      if(x.indexOf("Van: ") === 0){ if(k >= 0) out[k] += " (" + x.slice(5).toLowerCase() + ")"; }
       else out.push(x);
     });
     return out;
@@ -3689,7 +3691,7 @@ var CUSTOM = {
        «¿algo de tomar?» en cada taco, y el primero no repite lo de tomar. */
     if(it.custom === "taco"){
       if(batch){
-        list = list.filter(function(e){ return e.kind !== "qty" && e.kind !== "tomar"; });
+        list = list.filter(function(e){ return e.kind !== "qty" && e.kind !== "tomar" && !(batch.done >= 1 && e.key === "salsas"); });
       } else {
         if(sheetQty > 1) list = list.filter(function(e){ return e.kind !== "tomar"; });
         for(var qi = 0; qi < list.length; qi++){
@@ -4004,6 +4006,8 @@ var CUSTOM = {
     barraSession++;
     if(barraApi){ try{ barraApi.destruir(); }catch(e){} barraApi = null; barraHost = null; barraWrap = null; }
     sheetChoices = initChoices(it);
+    /* en la tanda, los tacos 2..N heredan las salsas del primero (no se vuelven a preguntar) */
+    if(batch && batch.salsasTanda){ sheetChoices.salsas = batch.salsasTanda.salsas.slice(); sheetChoices.barra = batch.salsasTanda.barra.slice(); }
     /* el armado arranca con los ingredientes tal como quedaron en la descripción viva de su tarjeta
        (o con los derivados de su carne, si la tarjeta nunca se tocó) */
     if(DESC_VIVA[it.id]) sheetChoices.lleva = vivaOffs(it).slice();
@@ -4096,7 +4100,9 @@ var CUSTOM = {
   /* Tanda de tacos: se guarda el taco actual (cantidad 1) y se sigue con el
      siguiente, sin cerrar el asistente ni regresar al menú */
   function batchSaveTaco(it){
-    if(!batch) batch = {total: sheetQty, done: 0};
+    /* las salsas de la tanda se eligen UNA vez, en el primer taco: van aparte y son
+       para todos los tacos de la tanda (corrección de Miguel, 11 dic 2026) */
+    if(!batch) batch = {total: sheetQty, done: 0, salsasTanda: {salsas: (sheetChoices.salsas || []).slice(), barra: (sheetChoices.barra || []).slice()}};
     lastTaco = {choices: JSON.parse(JSON.stringify(sheetChoices)), keys: Object.keys(sheetSel), note: (sheetNote || "").trim()};
     sheetQty = 1;
     addCurrentToCart();
@@ -4443,8 +4449,8 @@ var CUSTOM = {
     if(addr) out.push(addr + (col ? ", col. " + col : ""));
     if(ref) out.push("Referencia: " + ref);
     if(custLoc){
-      out.push("📍 Casa marcada en el mapa por el cliente:");
-      out.push("https://maps.google.com/?q=" + custLoc.lat + "," + custLoc.lng);
+      out.push("📍 Casa del cliente · toca el link y te marca la ruta desde la taquería:");
+      out.push("https://www.google.com/maps/dir/?api=1&origin=" + encodeURIComponent("Cam. Viejo a los Metates 81, Villas de Matatipac, Tepic, Nayarit") + "&destination=" + custLoc.lat + "," + custLoc.lng);
     }
     out.push("");
     out.push("—————————");
