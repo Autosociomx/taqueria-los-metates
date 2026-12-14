@@ -1617,6 +1617,14 @@ svg.leaflet-image-layer.leaflet-interactive path {
 .listo{text-align:center;padding:24px 4px 8px}.listo-ok{width:76px;height:76px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:#166534;color:#fff}.listo-ok .ic{width:40px;height:40px;stroke-width:3}
 .listo h3{font-family:"Bebas Neue",sans-serif;font-size:2rem;line-height:1.05;margin:0 0 8px}.listo p{color:var(--ink2);font-weight:700;margin:0 0 20px}.listo-acts{display:grid;gap:10px;text-align:left}
 </style>
+<script src="config-pos.js"></script>
+<style>
+#posBox .pos-total{font:800 22px/1.2 var(--titulo,inherit)}
+#posBox .pos-dep{white-space:pre-wrap;background:#fff;border:1px dashed #b9a56a;border-radius:10px;padding:10px 12px;margin:10px 0;font:600 15px/1.45 inherit;word-break:break-word}
+#posBox .pos-estado{border-radius:10px;padding:10px 12px;margin:10px 0;font-weight:600;background:#fff3cf;border:1px solid #e6cf85;color:#7a5a00}
+#posBox .pos-estado.ok{background:#e1f3e4;border-color:#a9d6b1;color:#1f6e30}
+#posBox .pos-estado.mal{background:#fbe3e0;border-color:#e3a8a1;color:#8b1c14}
+</style>
 </head>
 <body>
 <!-- iconos de interfaz (un solo sprite; la comida usa emoji del sistema, sin peso extra) -->
@@ -1813,6 +1821,19 @@ svg.leaflet-image-layer.leaflet-interactive path {
 
       <div class="confirm-actions">
         <button class="b3 block dark" id="btnConfirm" type="button"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Generar mi folio</button>
+      </div>
+
+      <div class="folio-box" id="posBox" aria-live="polite">
+        <div class="folio-head"><span class="okb"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></span><div><small>Tu código de pedido</small><div class="folio" id="posCodigo">MET-0000</div></div></div>
+        <p class="folio-tip"><strong>Falta un paso:</strong> haz tu transferencia por <b class="pos-total" id="posTotal">$0</b> y escribe <b id="posCodigo2">MET-0000</b> como concepto o referencia. Así sabemos que es tuya.</p>
+        <div class="pos-dep" id="posDeposito"></div>
+        <p class="pos-estado" id="posEstado">⏳ Esperando tu transferencia. En cuanto la veamos, tu pedido empieza a prepararse.</p>
+        <div class="folio-acts">
+          <a class="b3 green block" id="posWhats" href="#" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-wa"/></svg>Avisar por WhatsApp que ya transferí</a>
+          <a class="b3 line block" href="tel:+523113418872"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg>Llamar · 311 341 88 72</a>
+          <button class="b3 line block" id="posNuevo" type="button">Hacer otro pedido</button>
+        </div>
+        <p class="folio-biz">El costo del mandadito te lo confirmamos por WhatsApp. ¿Algún problema con tu pedido? Taquería Los Metates · <a href="tel:+523113418872">311 341 88 72</a></p>
       </div>
 
       <div class="folio-box" id="folioBox" aria-live="polite">
@@ -4513,6 +4534,85 @@ var CUSTOM = {
     out.push("Origen: " + ORIGEN);
     return out.join("\n");
   }
+  /* ===== CONEXIÓN CON LA CAJA (Supabase) =====
+     Si config-pos.js tiene la dirección y la llave pública del proyecto, el pedido llega a la caja con un código MET-0000
+     y se paga por transferencia con ese código. Si no está configurado, o la caja no responde, se usa el WhatsApp de siempre. */
+  var POS = (function(){
+    var cfg = window.METATES || {}, API = String(cfg.url || "").trim().replace(/\/+$/, ""), KEY = String(cfg.key || "").trim();
+    var ok = (/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(API) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(API)) && KEY.length >= 20 && !/PEGA/i.test(API + KEY);
+    var o = { listo: false, enCurso: false, codigo: "", total: 0, timer: null, desde: 0 };
+    o.activo = function(){ return ok; };
+    function rpc(fn, p){
+      var h = { "Content-Type": "application/json", apikey: KEY };
+      if(/^eyJ/.test(KEY)) h.Authorization = "Bearer " + KEY;
+      var ctl = typeof AbortController === "function" ? new AbortController() : null, to = setTimeout(function(){ if(ctl) ctl.abort(); }, 12000);
+      return fetch(API + "/rest/v1/rpc/" + fn, { method: "POST", headers: h, body: JSON.stringify({ p: p || {} }), signal: ctl ? ctl.signal : undefined })
+        .then(function(r){ clearTimeout(to); return r.json().then(function(j){ if(!r.ok) throw new Error((j && j.message) || ("Error " + r.status)); return j; }); },
+              function(e){ clearTimeout(to); throw e; });
+    }
+    function lineasPos(){
+      var idx = {}, n = 0;
+      return lines.map(function(l){
+        var it = byId[l.id], per = (l.persona || "").trim(), pi = 0;
+        if(per){ if(!idx[per]) idx[per] = ++n; pi = idx[per]; }
+        var nota = ((per ? "Para " + per : "") + (per && l.note ? " · " : "") + (l.note || "")).slice(0, 80);
+        return { pid: l.id, nombre: it.name, persona: pi, qty: l.qty, elecciones: l.choices || {}, extras: l.extras || [], nota: nota, precio: lineUnit(l), mods: detailParts(l) };
+      });
+    }
+    function paquete(){
+      var notas = quickNotes.concat([$("custNotes").value.trim()]).filter(Boolean).join(" · ");
+      return {
+        nombre: $("custName").value.trim(), telefono: $("custPhone").value.replace(/\D/g, ""), nota: notas, total: cartTotal(), items: lineasPos(),
+        entrega: { calle: $("custAddress").value.trim(), colonia: $("custColonia").value.trim(), referencia: $("custRef").value.trim(), lat: custLoc ? Number(custLoc.lat) : null, lng: custLoc ? Number(custLoc.lng) : null }
+      };
+    }
+    function pintaEstado(txt, tipo){ var e = $("posEstado"); e.textContent = txt; e.className = "pos-estado" + (tipo ? " " + tipo : ""); }
+    function revisar(){
+      if(!o.codigo) return;
+      rpc("mt_linea_estado", { codigo: o.codigo }).then(function(r){
+        if(!r || !r.ok) return;
+        if(r.estado === "Confirmado"){ pintaEstado("✅ Recibimos tu transferencia. Tu pedido ya se está preparando; el mandadito te avisa por WhatsApp o llamada.", "ok"); clearInterval(o.timer); }
+        else if(r.estado === "Rechazado"){ pintaEstado("No pudimos confirmar tu pedido" + (r.motivo ? ": " + r.motivo : "") + ". Escríbenos por WhatsApp o llámanos y lo resolvemos.", "mal"); clearInterval(o.timer); }
+        else if(Date.now() - o.desde > 3600000){ clearInterval(o.timer); }
+      }, function(){ /* sin señal: se vuelve a preguntar en el siguiente turno */ });
+    }
+    function muestra(){
+      $("posCodigo").textContent = o.codigo; $("posCodigo2").textContent = o.codigo; $("posTotal").textContent = money(o.total);
+      $("folioBox").classList.remove("show"); $("posBox").classList.add("show");
+      var nom = $("custName").value.trim();
+      $("posWhats").setAttribute("href", "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent("Hola, ya hice la transferencia de mi pedido " + o.codigo + " por " + money(o.total) + (nom ? " a nombre de " + nom : "") + "."));
+      goTo($("posBox"));
+    }
+    o.enviar = function(){
+      if(o.codigo){ muestra(); return Promise.resolve(true); }       // ya se envió: no se duplica
+      if(o.enCurso) return Promise.resolve(true);
+      o.enCurso = true; var b = $("btnConfirm"); b.disabled = true;
+      return rpc("mt_linea_crear", paquete()).then(function(r){
+        if(r && r.ok){
+          o.codigo = r.codigo; o.total = cartTotal(); o.desde = Date.now();
+          $("posDeposito").textContent = r.deposito ? r.deposito : "Escríbenos por WhatsApp y te pasamos los datos para hacer tu transferencia.";
+          pintaEstado("⏳ Esperando tu transferencia. En cuanto la veamos, tu pedido empieza a prepararse.", "");
+          muestra(); showToast("Listo: tu código es " + o.codigo); updateJourney();
+          o.timer = setInterval(revisar, 8000);
+          return true;
+        }
+        showToast((r && r.msg ? r.msg + " " : "") + "Te dejamos el pedido listo para enviarlo por WhatsApp.");
+        return false;
+      }, function(){ showToast("No pudimos conectar con la caja. Te dejamos el pedido listo para enviarlo por WhatsApp."); return false; })
+      .then(function(v){ o.enCurso = false; b.disabled = false; return v; });
+    };
+    if(ok){
+      /* el pago ahora es por transferencia: el texto de la página lo dice igual */
+      try{
+        var hm = document.querySelector(".hero-mand"); if(hm) hm.textContent = "Pagas por transferencia con tu código de pedido · El mandadito te lo cotizamos por WhatsApp";
+        [].forEach.call(document.querySelectorAll("li"), function(li){ if(/Solo efectivo/.test(li.textContent)){ li.innerHTML = '<span class="em" aria-hidden="true">📲</span>Pago por transferencia<small>con tu código de pedido</small>'; } });
+        var tn = $("totalNote"); if(tn) tn.textContent = "Más el mandadito, que te confirmamos por WhatsApp · Pagas por transferencia con tu código de pedido";
+        var bc = $("btnConfirm"); if(bc && bc.lastChild) bc.lastChild.textContent = "Confirmar y pagar por transferencia";
+        $("posNuevo").addEventListener("click", function(){ location.reload(); });
+      }catch(e){}
+    }
+    return o;
+  })();
   var WA_NUMBER = "523113418872"; // 311 341 88 72 — WhatsApp y llamadas
   function refreshWa(){
     if(!folio) return;
@@ -4550,6 +4650,10 @@ var CUSTOM = {
     if(!custLocOk){
       showToast("Marca tu casa en el mapa y confírmala");
       btnLoc.scrollIntoView({block:"center"});
+      return;
+    }
+    if(POS.activo() && !POS.listo){
+      POS.enviar().then(function(ok){ if(!ok){ POS.listo = true; try{ $("btnConfirm").click(); } finally { POS.listo = false; } } });
       return;
     }
     if(!folio){
