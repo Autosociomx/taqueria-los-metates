@@ -2929,7 +2929,7 @@ var CUSTOM = {
   /* Extras marcables en la hoja de personalizar (precios confirmados) */
   var EXTRAS = [
     {key:"aderezo", label:"Aderezo extra", short:"aderezo extra", price:20},
-    {key:"guacamole", label:"Guacamole", short:"guacamole", price:80},
+    {key:"guacamole", label:"Guacamole", short:"guacamole extra ($80)", price:80},
     {key:"cebollita", label:"Cebollita guisada", short:"cebollita guisada", price:40},
     {key:"cebollita-media", label:"1/2 orden de cebollita", short:"1/2 cebollita", price:25},
     {key:"chorizo", label:"Pieza de chorizo", short:"pieza de chorizo", price:40},
@@ -2999,7 +2999,7 @@ var CUSTOM = {
           if(item.custom && BURRO_CUSTOMS[item.custom]){
             /* los burros separan: primero sus salsas líquidas, luego lo de la barra */
             if(arr.length) parts.push("Salsas líquidas: " + arr.map(function(v){ return optLabel(s, v); }).join(", "));
-            else parts.push("Salsas líquidas: ninguna");
+            else parts.push("Sin salsas líquidas");
             var barraB = choices.barra || [];
             if(barraB.length) parts.push("De la barra: " + barraB.join(", "));
           } else {
@@ -4548,7 +4548,8 @@ var CUSTOM = {
     }
     out.push("—————————");
     out.push("*Total: " + money(cartTotal()) + "*");
-    out.push("💵 Pago en efectivo al recibir");
+    /* si la conexión con la caja está encendida pero falló, la página ya dijo «transferencia»: no se promete efectivo */
+    out.push(POS.activo() ? "💳 Pago: por confirmar por WhatsApp (no se generó código de transferencia)" : "💵 Pago en efectivo al recibir");
     out.push("🛵 Mandadito: por confirmar");
     /* UN solo bloque de notas del pedido: lo que ya va estructurado en un producto
        (salsas aparte) no se repite, y lo que el cliente ya escribió en la notita de
