@@ -2685,13 +2685,13 @@ svg.leaflet-image-layer.leaflet-interactive path {
     {group:"vampiros", gtitle:"Vampiros", gnote:"Crujiente y bien dorado: con queso o sin queso, y la carne que tú elijas.", items:[
       {id:"v-vampiro", name:"Vampiro", desc:"Tú eliges con queso o sin queso, y la carne: asada, chorizo o mixto.", price:55, custom:"vampiro"}
     ]},
-    {group:"burros", gtitle:"Burros", gnote:"Los famosos de la casa, bien servidos. Eliges la carne, tus salsas adentro o aparte y tu aderezo.", items:[
+    {group:"burros", gtitle:"Burros", gnote:"Los famosos de la casa, bien servidos. Eliges tus salsas adentro o aparte y tu aderezo.", items:[
       {id:"b-metate", name:"Burro Metate", desc:"Tortilla de harina con costra de queso, carne al carbón, arroz o frijol y salsas a elegir. Incluye 1 aderezo.", price:150, custom:"metate"},
       {id:"b-metatito", name:"Burro Metatito", desc:"Tortilla de harina chica con costra de queso, carne al carbón y arroz o frijol. No lleva aderezo, agregarlo cuesta $20.", price:83, custom:"metatito"},
       {id:"b-compostela", name:"Burro Compostela", desc:"El del chile relleno. Tortilla de harina con costra de queso, chile relleno, carne al carbón, arroz o frijol y salsas a elegir. Incluye 1 aderezo.", price:200, custom:"compostela"},
       {id:"b-sanblas", name:"Burro San Blas", desc:"Tortilla de harina con costra de queso, camarón y carne, arroz, salsas líquidas y Philadelphia o aguacate. Incluye 1 aderezo.", price:240, tag:"famoso", custom:"sanblas", reel:"https://www.facebook.com/reel/1339100948228758/"},
       {id:"b-bahia", name:"Burro Bahía", desc:"Tortilla de harina con costra de queso, solo camarón, Philadelphia, aguacate y arroz, con salsas líquidas. Incluye 1 aderezo.", price:270, custom:"bahia"},
-      {id:"b-tepic", name:"Burro Tepic", desc:"Tortilla de harina con costra de queso, Philadelphia y carne a elegir: asada, chorizo o mixto, con salsas líquidas. Incluye 1 aderezo.", price:235, custom:"tepic"},
+      {id:"b-tepic", name:"Burro Tepic", desc:"Tortilla de harina con costra de queso, Philadelphia y pura carne asada, con salsas líquidas. Incluye 1 aderezo.", price:235, custom:"tepic"},
       {id:"b-ixtlan", name:"Burro Ixtlán", desc:"Tortilla de harina, salchicha jumbo, chorizo, carne asada, papas, queso para nachos y Cheetos Flamin Hot. No lleva ninguna salsa, solo el aderezo a elegir.", price:215, custom:"ixtlan", reel:"https://www.facebook.com/reel/1339100948228758/"},
       {id:"b-xalisco", name:"Burro Xalisco", desc:"Tortilla de harina, jamón, torta de huevo, salchicha jumbo, pura carne asada, queso amarillo, jitomate, cebolla y lechuga. Incluye 1 aderezo.", price:240, custom:"xalisco", reel:"https://www.facebook.com/reel/1339100948228758/"},
       {id:"b-nayar", name:"Burro Nayar", desc:"Tortilla de harina con costra de queso, medio kilo de carne asada, medio kilo de camarón, 2 chiles rellenos, Philadelphia y aguacate. Lleva todas las salsas, siempre aparte, y aderezos a elegir al gusto.", price:690, tag:"famoso", custom:"nayar", reel:"https://www.facebook.com/reel/3301674543341336/"}
@@ -2803,7 +2803,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
      poner/quitar en la descripción viva: los chips están SINCRONIZADOS con la elección,
      con la misma lógica que la base (arroz/frijol) en los burros. Los burros NO entran:
      ahí la carne ya es ingrediente fijo o paso con delta, y su descripción no trae chips de carne a elegir. */
-  var CARNE_CUSTOMS = {taco:1, quesadilla:1, vampiro:1, taconayar:1, qmetate:1, pellch:1, pellgde:1, sincmetate:1, sincnayar:1};
+  var CARNE_CUSTOMS = {taco:1, quesadilla:1, vampiro:1, qmetate:1, pellch:1, pellgde:1, sincmetate:1, sincnayar:1};
   /* Apagados de carne según la elección: asada -> chorizo apagado; chorizo -> asada apagada;
      mixto/mixta -> ninguna apagada. Conserva los demás apagados (costra, frijol, guacamole…). */
   function offsForCarne(offs, carne){
@@ -2866,27 +2866,23 @@ var CUSTOM = {
     ].concat(salsasStepsSimple("el vampiro"))},
     "metate": {steps:[
       baseStep(),
-      {key:"carne", short:"Carne", label:"¿Qué carne?", type:"single", def:"asada", options:carneOpts(10)},
-    ].concat(salsasSteps(3, 4))},
+          ].concat(salsasSteps(3, 4))},
     "metatito": {steps:[
       baseStep(),
-      {key:"carne", short:"Carne", label:"¿Qué carne?", type:"single", def:"asada", options:carneOpts(5)},
-      {key:"salsas", short:"Cuáles", label:"¿Cuáles salsas? Toca las que quieras", type:"multi", def:[], options:SALSAS_OPTS},
+            {key:"salsas", short:"Cuáles", label:"¿Cuáles salsas? Toca las que quieras", type:"multi", def:[], options:SALSAS_OPTS},
       {key:"salsasDonde", short:"Salsas", label:"Salsas líquidas: ¿adentro o aparte?", type:"single", def:"adentro", siempre:true, options:[{v:"adentro", l:"Adentro del burro"},{v:"aparte", l:"Aparte"}]},
       {key:"aderezoOpt", short:"Aderezo", label:"Este burro no lleva aderezo. ¿Lo agregas por $20?", type:"single", def:"sin", options:[{v:"sin", l:"Sin aderezo"},{v:"suave", l:"Suave · chipotle", delta:20},{v:"picante", l:"Picante · habanero", delta:20}]}
     ]},
     "compostela": {steps:[
       baseStep(),
-      {key:"carne", short:"Carne", label:"¿Qué carne?", type:"single", def:"asada", options:carneOpts(10)},
-    ].concat(salsasSteps(3, 4))},
+          ].concat(salsasSteps(3, 4))},
     "sanblas": {steps:[
       baseStep("arroz")
     ].concat(salsasSteps(2, 3))},
     "bahia": {steps:[
     ].concat(salsasSteps(1, 2))},
     "tepic": {steps:[
-      {key:"carne", short:"Carne", label:"¿Qué carne?", type:"single", def:"asada", options:carneOpts(10)},
-    ].concat(salsasSteps(2, 3))},
+          ].concat(salsasSteps(2, 3))},
     "ixtlan": {steps:[
       {key:"aderezo", short:"Aderezo", label:"Tu aderezo (va incluido)", type:"single", def:"suave", options:ADEREZO_OPTS, hint:"Este burro no lleva salsas: va con su aderezo a elegir."}
     ]},
@@ -2900,7 +2896,6 @@ var CUSTOM = {
       {key:"salsasInfo", label:"", type:"info", text:"Lleva todas las salsas, siempre aparte."}
     ]},
     "taconayar": {steps:[
-      {key:"carne", short:"Carne", label:"¿De qué carne?", type:"single", def:"asada", options:[{v:"asada", l:"Asada"},{v:"chorizo", l:"Chorizo"},{v:"mixto", l:"Mixto"}]}
         ].concat(salsasStepsSimple("el taco", "aparte", true))},
     "qmetate": {priceKind:"qmetate", steps:[
       {key:"carne", short:"Carne", label:"¿De qué carne?", type:"single", def:"asada", options:[{v:"asada", l:"Asada"},{v:"chorizo", l:"Chorizo"},{v:"mixto", l:"Mixto"}]},
@@ -3122,7 +3117,7 @@ var CUSTOM = {
     "b-compostela":"Tortilla de harina con costra de queso, chile relleno, carne al carbón, arroz y/o frijol y salsas a elegir. Incluye 1 aderezo.",
     "b-sanblas":"Tortilla de harina con costra de queso, camarón y carne, arroz, salsas líquidas y Philadelphia o aguacate. Incluye 1 aderezo.",
     "b-bahia":"Tortilla de harina con costra de queso, solo camarón, Philadelphia, aguacate y arroz, con salsas líquidas. Incluye 1 aderezo.",
-    "b-tepic":"Tortilla de harina con costra de queso, Philadelphia y carne a elegir: asada, chorizo o mixto, con salsas líquidas. Incluye 1 aderezo.",
+    "b-tepic":"Tortilla de harina con costra de queso, Philadelphia y pura carne asada, con salsas líquidas. Incluye 1 aderezo.",
     "b-ixtlan":"Tortilla de harina, salchicha jumbo, chorizo, carne asada, papas, queso para nachos y Cheetos Flamin Hot. Sin salsas: solo su aderezo a elegir.",
     "b-xalisco":"Tortilla de harina, jamón, torta de huevo, salchicha jumbo, pura carne asada, queso amarillo, jitomate, cebolla y lechuga. Incluye 1 aderezo.",
     "b-nayar":"Tortilla de harina con costra de queso, 1/2 kg de carne asada, 1/2 kg de camarón, 2 chiles rellenos, Philadelphia y aguacate. Todas las salsas, siempre aparte, y aderezos a tu gusto.",
@@ -3220,7 +3215,7 @@ var CUSTOM = {
     "b-compostela":["Tortilla de harina con ", {v:"costra", t:"costra de queso"}, ", ", {v:"chile", t:"chile relleno"}, ", carne al carbón, ", {v:"arroz", t:"arroz"}, " y/o ", {v:"frijol", t:"frijol"}, " y salsas a elegir. Incluye 1 aderezo."],
     "b-sanblas":["Tortilla de harina con ", {v:"costra", t:"costra de queso"}, ", camarón y carne, ", {v:"arroz", t:"arroz"}, ", salsas líquidas y ", {v:"philadelphia", t:"Philadelphia"}, " o ", {v:"aguacate", t:"aguacate"}, ". Incluye 1 aderezo."],
     "b-bahia":["Tortilla de harina con ", {v:"costra", t:"costra de queso"}, ", solo ", {v:"camaron", t:"camarón"}, ", ", {v:"philadelphia", t:"Philadelphia"}, ", ", {v:"aguacate", t:"aguacate"}, " y ", {v:"arroz", t:"arroz"}, ", con salsas líquidas. Incluye 1 aderezo."],
-    "b-tepic":["Tortilla de harina con ", {v:"costra", t:"costra de queso"}, ", ", {v:"philadelphia", t:"Philadelphia"}, " y carne a elegir: asada, chorizo o mixto, con salsas líquidas. Incluye 1 aderezo."],
+    "b-tepic":["Tortilla de harina con ", {v:"costra", t:"costra de queso"}, ", ", {v:"philadelphia", t:"Philadelphia"}, " y pura carne asada, con salsas líquidas. Incluye 1 aderezo."],
     "b-ixtlan":["Tortilla de harina, ", {v:"salchicha", t:"salchicha jumbo"}, ", ", {v:"chorizo", t:"chorizo"}, ", ", {v:"asada", t:"carne asada"}, ", ", {v:"papas", t:"papas"}, ", ", {v:"nachos", t:"queso para nachos"}, " y ", {v:"cheetos", t:"Cheetos Flamin Hot"}, ". Sin salsas: solo su aderezo a elegir."],
     "b-xalisco":["Tortilla de harina, ", {v:"jamon", t:"jamón"}, ", torta de huevo, ", {v:"salchicha", t:"salchicha jumbo"}, ", pura ", {v:"asada", t:"carne asada"}, ", ", {v:"queso-amarillo", t:"queso amarillo"}, ", jitomate, cebolla y lechuga. Incluye 1 aderezo."],
     "b-nayar":["Tortilla de harina con ", {v:"costra", t:"costra de queso"}, ", 1/2 kg de ", {v:"asada", t:"carne asada"}, ", 1/2 kg de ", {v:"camaron", t:"camarón"}, ", 2 ", {v:"chiles", t:"chiles rellenos"}, ", ", {v:"philadelphia", t:"Philadelphia"}, " y ", {v:"aguacate", t:"aguacate"}, ". Todas las salsas, siempre aparte, y aderezos a tu gusto."],
