@@ -6,7 +6,7 @@ El cliente arma su pedido en la página y lo confirma por el WhatsApp del negoci
 ## Contenido
 
 - `index.html` — la página completa en un solo archivo autocontenido (HTML + CSS + JS + imágenes integradas). No requiere build ni dependencias.
-- `ficha-canonica.html` — vista de la ficha canónica (JSON-LD tipo Restaurant) que entregó Claude, revisada por autosocio el 8 dic 2026: la dirección se corrigió al número confirmado **73** (el archivo original traía 81). Pendiente en la ficha: reemplazar `URL_DE_LA_PAGINA` por la dirección definitiva cuando se compre el dominio.
+- `ficha-canonica.html` — vista de la ficha canónica (JSON-LD tipo Restaurant) que entregó Claude, revisada por autosocio el 8 dic 2026: la dirección vigente es el número **81** (indicación de Miguel del 21 dic 2026, igual que la ficha de Google ese día; entre el 8 y el 21 de dic se usó 73). Pendiente en la ficha: reemplazar `URL_DE_LA_PAGINA` por la dirección definitiva cuando se compre el dominio.
 
 ## Despliegue
 
@@ -15,7 +15,7 @@ El cliente arma su pedido en la página y lo confirma por el WhatsApp del negoci
 
 ## Datos del negocio (verificados)
 
-- Dirección: Cam. Viejo a los Metates 73, Villas de Matatipac, 63059 Tepic, Nayarit
+- Dirección: Cam. Viejo a los Metates 81, Villas de Matatipac, 63059 Tepic, Nayarit
 - Teléfono / WhatsApp: 311 341 88 72
 - Horario: jueves a martes, 6:00 p. m. – 11:30 p. m. Miércoles cerrado
 - Google: ★4.4 · 47 opiniones
