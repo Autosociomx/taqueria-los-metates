@@ -2748,7 +2748,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   function salsasSteps(numDonde, numAderezo){
     return [
       {key:"salsas", short:"Cuáles", label:"¿Cuáles salsas? Toca las que quieras", type:"multi", def:[], options:SALSAS_OPTS},
-      {key:"salsasDonde", short:"Salsas", label:"Salsas líquidas: ¿adentro o aparte?", type:"single", def:"adentro", siempre:true, options:[{v:"adentro", l:"Adentro del burro"},{v:"aparte", l:"Aparte"}]},
+      {key:"salsasDonde", short:"Salsas", label:"Salsas líquidas: ¿adentro o aparte?", type:"single", def:"aparte", hidden:true, options:[{v:"adentro", l:"Adentro del burro"},{v:"aparte", l:"Aparte"}]},
       {key:"aderezo", short:"Aderezo", label:"Tu aderezo (va incluido)", type:"single", def:"suave", options:ADEREZO_OPTS}
     ];
   }
@@ -2870,7 +2870,7 @@ var CUSTOM = {
     "metatito": {steps:[
       baseStep(),
             {key:"salsas", short:"Cuáles", label:"¿Cuáles salsas? Toca las que quieras", type:"multi", def:[], options:SALSAS_OPTS},
-      {key:"salsasDonde", short:"Salsas", label:"Salsas líquidas: ¿adentro o aparte?", type:"single", def:"adentro", siempre:true, options:[{v:"adentro", l:"Adentro del burro"},{v:"aparte", l:"Aparte"}]},
+      {key:"salsasDonde", short:"Salsas", label:"Salsas líquidas: ¿adentro o aparte?", type:"single", def:"aparte", hidden:true, options:[{v:"adentro", l:"Adentro del burro"},{v:"aparte", l:"Aparte"}]},
       {key:"aderezoOpt", short:"Aderezo", label:"Este burro no lleva aderezo. ¿Lo agregas por $20?", type:"single", def:"sin", options:[{v:"sin", l:"Sin aderezo"},{v:"suave", l:"Suave · chipotle", delta:20},{v:"picante", l:"Picante · habanero", delta:20}]}
     ]},
     "compostela": {steps:[
