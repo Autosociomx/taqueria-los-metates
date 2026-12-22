@@ -2799,6 +2799,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     return {key:"base", short:"Base", label:"¿Qué base lleva?", type:"single", def:defBase || "ambos", options:[{v:"ambos", l:"Con arroz y frijol"},{v:"arroz", l:"Con arroz · sin frijol"},{v:"frijol", l:"Con frijol · sin arroz"}]};
   }
   var BASE_CUSTOMS = {metate:1, metatito:1, compostela:1};
+  function baseFija(defBase){ var s = baseStep(defBase); s.hidden = true; return s; } /* la receta ya fija la base: no se pregunta */
   /* Productos donde la carne es paso de elección (asada/chorizo/mixto) Y además chips de
      poner/quitar en la descripción viva: los chips están SINCRONIZADOS con la elección,
      con la misma lógica que la base (arroz/frijol) en los burros. Los burros NO entran:
@@ -2877,7 +2878,7 @@ var CUSTOM = {
       baseStep(),
           ].concat(salsasSteps(3, 4))},
     "sanblas": {steps:[
-      baseStep("arroz")
+      baseFija("arroz")
     ].concat(salsasSteps(2, 3))},
     "bahia": {steps:[
     ].concat(salsasSteps(1, 2))},
