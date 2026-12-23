@@ -3,6 +3,6 @@
      url → "Project URL"     key → la llave PÚBLICA (anon / publishable). NUNCA la service_role.
    Mientras diga PEGA…, la página funciona como siempre (pedido por WhatsApp, pago en efectivo). */
 window.METATES = {
-  url: 'PEGA-AQUI-LA-URL-DEL-PROYECTO',
-  key: 'PEGA-AQUI-LA-LLAVE-PUBLICA'
+  url: 'https://ripxjibnjbzgvnxtqvoc.supabase.co',
+  key: 'sb_publishable_MMu9bTW8alX49iVStvGgLw_LmZIrfYs'
 };
