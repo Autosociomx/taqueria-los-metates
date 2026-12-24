@@ -606,7 +606,7 @@ ul,ol{padding:0;list-style:none}
 .empty .em{font-size:3rem;opacity:.9}
 .cart-line{display:grid;grid-template-columns:1fr auto;gap:6px 10px;padding:12px 0;border-bottom:2px dashed var(--line)}
 .cart-line:last-of-type{border-bottom:none}
-.cl-name{font-weight:800}
+.cl-name{font-weight:800}.cl-q{color:var(--amber)}.cl-det{font-size:.84rem;line-height:1.35;color:var(--ink2);margin-top:2px}#totalCuantos{font:700 .85rem/1 system-ui,sans-serif;letter-spacing:0;color:var(--ink2)}.cl-ctl .step3 button:disabled{opacity:.3}
 .cl-note{font-size:.84rem;color:var(--amber);font-weight:700;line-height:1.35;margin-top:2px}
 .cl-price{font-weight:800;text-align:right}
 .cl-ctl{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}.cl-btns{display:inline-flex;gap:8px;flex-wrap:wrap}
@@ -910,7 +910,7 @@ footer .firma{margin-top:4px}
 .hero-deliv{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 8px;margin-top:14px;font-size:1.02rem}
 .hero-deliv .em{font-size:1.3rem}
 .hero-deliv span:last-child{color:var(--ink2);font-weight:700}
-.modo{margin:14px 0}.modo-t{font-weight:800;margin-bottom:6px}.modo-ops{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.modo-ops button{font:inherit;font-weight:800;font-size:.85rem;line-height:1.2;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;min-height:64px;border:2px solid var(--line);border-radius:14px;background:transparent;color:inherit;cursor:pointer}.modo-ops button[aria-checked="true"]{border-color:currentColor;box-shadow:inset 0 0 0 2px currentColor}.modo-n{margin-top:6px;font-size:.85rem;color:var(--ink2)}body:not([data-modo="domicilio"]) .solo-dom{display:none}
+.modo{margin:14px 0}.modo-t{font-weight:800;margin-bottom:6px}.modo-ops{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.modo-ops button{font:inherit;font-weight:800;font-size:.85rem;line-height:1.2;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;min-height:64px;border:2px solid var(--line);border-radius:14px;background:transparent;color:inherit;cursor:pointer}.modo-ops button[aria-checked="true"]{border-color:currentColor;box-shadow:inset 0 0 0 2px currentColor}.modo-n{margin-top:6px;font-size:.85rem;color:var(--ink2)}body:not([data-modo="domicilio"]) .solo-dom{display:none}
 .hero-mand{margin-top:5px;color:var(--ink2);font-weight:700;font-size:.9rem;line-height:1.4}
 
 /* ---------- Buscador fijo y pestañas ---------- */
@@ -1812,11 +1812,6 @@ svg.leaflet-image-layer.leaflet-interactive path {
       <li class="jl" aria-hidden="true"></li>
       <li data-j="3"><span class="jb"><span class="em" aria-hidden="true">💬</span><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></span>Confirma</li>
     </ol>
-    <div class="modo" role="radiogroup" aria-label="¿Cómo quieres tu pedido?"><p class="modo-t">¿Cómo lo quieres?</p><div class="modo-ops">
-      <button type="button" role="radio" data-modo="domicilio" aria-checked="true">🛵<span>A domicilio</span></button>
-      <button type="button" role="radio" data-modo="llevar" aria-checked="false">🛍️<span>Paso a recogerlo</span></button>
-      <button type="button" role="radio" data-modo="mesa" aria-checked="false">🍽️<span>Como ahí</span></button>
-    </div><p class="modo-n" data-modo-nota></p></div>
     <div id="menuList"></div>
     <p class="search-empty" id="searchEmpty" hidden>No encontramos eso en el menú. Prueba con «taco», «burro» o «quesadilla».</p>
   </section>
@@ -1827,15 +1822,13 @@ svg.leaflet-image-layer.leaflet-interactive path {
     <button type="button" class="b3 line" id="btnSeguir">← Seguir pidiendo</button>
     <div class="panel">
       <div id="cartLines"></div>
-      <div class="total-row" id="totalRow" style="display:none"><span>Total</span><span id="totalText">$0</span></div>
+      <div class="total-row" id="totalRow" style="display:none"><span>Total <small id="totalCuantos"></small></span><span id="totalText">$0</span></div>
       <p class="total-note" id="totalNote" style="display:none">Más el mandadito, que te confirmamos por WhatsApp · Pagas en efectivo al recibir</p>
 
-      <p class="priv-note" id="privNote">🔒 Tus datos solo los usamos para preparar y llevarte este pedido. No los usamos para publicidad.</p>
 
       <div class="modo" role="radiogroup" aria-label="¿Cómo quieres tu pedido?"><p class="modo-t">¿Cómo lo quieres?</p><div class="modo-ops">
       <button type="button" role="radio" data-modo="domicilio" aria-checked="true">🛵<span>A domicilio</span></button>
       <button type="button" role="radio" data-modo="llevar" aria-checked="false">🛍️<span>Paso a recogerlo</span></button>
-      <button type="button" role="radio" data-modo="mesa" aria-checked="false">🍽️<span>Como ahí</span></button>
     </div><p class="modo-n" data-modo-nota></p></div>
       <label class="fl" for="custName"><span class="em" aria-hidden="true">👤</span>Tu nombre</label>
       <input type="text" id="custName" placeholder="Ej. María" autocomplete="name" />
@@ -1870,8 +1863,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
       </div>
 
       <div class="confirm-actions">
-        <button class="b3 block dark" id="btnConfirm" type="button"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Generar mi folio</button>
+        <button class="b3 block dark" id="btnConfirm" type="button"><svg class="ic" aria-hidden="true"><use href="#i-wa"/></svg>Enviar mi pedido por WhatsApp</button>
       </div>
+      <p class="priv-note" id="privNote">🔒 Tus datos solo los usamos para preparar y llevarte este pedido. No los usamos para publicidad.</p>
 
       <div class="folio-box" id="posBox" aria-live="polite">
         <div class="folio-head"><span class="okb"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></span><div><small>Tu código de pedido</small><div class="folio" id="posCodigo">MET-0000</div></div></div>
@@ -3055,7 +3049,6 @@ var CUSTOM = {
   }
   function juntaSalsas(parts){
     parts = parts.filter(function(x){ return x !== "Salsas: ninguna" && x !== "Salsas líquidas: ninguna"; });
-    if(mode === "mesa") parts = parts.filter(function(x){ return !/^(Salsas|Sin salsas|De la barra|Van:)/.test(x); });
     var out = [];
     parts.forEach(function(x){
       /* «Van: …» se pega a la línea de salsas aunque «De la barra» quede en medio */
@@ -3069,7 +3062,7 @@ var CUSTOM = {
 
   var lines = []; // {id, qty, extras:[keys], note:""}
   var pedidoVisible = false;
-  var mode = "domicilio"; /* "domicilio" | "llevar" | "mesa": siempre uno solo */
+  var mode = "domicilio"; /* "domicilio" | "llevar": siempre uno solo; todo pedido de aquí es para llevar */
   var custLoc = null; // {lat, lng} solo en memoria: viaja únicamente en el mensaje del pedido
   var quickNotes = [];
   var tomarSkip = false;
@@ -3517,20 +3510,19 @@ var CUSTOM = {
       lines.forEach(function(l, i){
         var it = byId[l.id];
         var exP = detailParts(l);
-        var exLine = exP.length ? "<ul class='cl-list'>" + exP.map(function(p){
-          var k = p.indexOf(": ");
-          return "<li>" + (k > 0 && k < 24 ? "<b>" + esc(p.slice(0, k)) + ":</b> " + esc(p.slice(k + 2)) : esc(p)) + "</li>";
-        }).join("") + "</ul>" : "";
+        var exLine = exP.length ? "<div class='cl-det'>" + exP.map(esc).join(" · ") + "</div>" : "";
         if(l.persona) exLine += "<div class='cl-note'>👤 Para: " + esc(l.persona) + "</div>";
         if(l.note) exLine += "<div class='cl-note'>Notita: «" + esc(l.note) + "»</div>";
-        html += "<div class='cart-line'><div><span class='cl-name'>" + esc(it.name) + "</span>" + exLine + "</div><div class='cl-price'>" + money(lineTotal(l)) + "</div>"
-          + "<div class='cl-ctl'>" + ((it.custom || extrasAllowed(it)) ? "<span class='cl-btns'><button type='button' class='arm-again' data-edit='" + i + "'>Editar</button>" + (it.group === "bebidas" ? "" : "<button type='button' class='arm-again' data-arm-again='" + l.id + "'>+ Armar otro a mi gusto</button>") + "</span>" : "<span></span>") + "<span class='step3'><button type='button' data-q='-1' data-i='" + i + "' aria-label='Quitar uno'>" + sv("minus") + "</button><span class='q'>" + l.qty + "</span><button type='button' data-q='1' data-i='" + i + "' aria-label='Agregar uno'>" + sv("plus") + "</button></span>"
-          + "<button type='button' class='rm' data-remove='" + i + "' aria-label='Quitar del pedido'>" + sv("trash") + "</button></div></div>";
+        html += "<div class='cart-line'><div><span class='cl-name'><b class='cl-q'>" + l.qty + "×</b> " + esc(it.name) + "</span>" + exLine + "</div><div class='cl-price'>" + money(lineTotal(l)) + "</div>"
+          + "<div class='cl-ctl'><span class='step3'><button type='button' data-q='-1' data-i='" + i + "' aria-label='Quitar uno'" + (l.qty <= 1 ? " disabled" : "") + ">" + sv("minus") + "</button><span class='q'>" + l.qty + "</span><button type='button' data-q='1' data-i='" + i + "' aria-label='Agregar uno'>" + sv("plus") + "</button></span>"
+          + "<span class='cl-btns'>" + ((it.custom || extrasAllowed(it)) ? "<button type='button' class='arm-again' data-edit='" + i + "'>Editar</button>" : "")
+          + "<button type='button' class='arm-again' data-remove='" + i + "'>" + sv("trash") + "Quitar</button></span></div></div>";
       });
       cartLines.innerHTML = html;
       totalRow.style.display = "flex";
       $("totalNote").style.display = "";
       totalText.textContent = money(cartTotal());
+      $("totalCuantos").textContent = cartCount() + (cartCount() === 1 ? " platillo" : " platillos");
     }
     folio = null;
     $("folioBox").classList.remove("show");
@@ -3590,7 +3582,7 @@ var CUSTOM = {
         else if(s.type!=="info"){ ch[s.key] = stepDefault(s, it); }
       });
       /* tazones extra de la barra de Claude (pico de gallo, cebolla, etc.): van en su propia línea del pedido */
-      if(c.steps.some(function(s){ return s.key==="salsas"; })) ch.barra = mode === "mesa" ? [] : (CASA_BARRA[it.custom] || []).slice();
+      if(c.steps.some(function(s){ return s.key==="salsas"; })) ch.barra = (CASA_BARRA[it.custom] || []).slice();
     }
     return ch;
   }
@@ -3740,7 +3732,6 @@ var CUSTOM = {
       c.steps.forEach(function(s){
         if(s.type === "info"){ if(list.length) list[list.length - 1].info = s.text; return; }
         if(s.hidden) return;
-        if(mode === "mesa" && s.key === "salsas") return; /* en el restaurante cada quien se sirve en la mesa de salsas */
         /* si el producto ya ES esa elección (taco de chorizo, taco de harina, quesadilla
            mixta…), preguntarla otra vez es un paso repetido: se salta */
         if(s.type === "single" && it.defs && it.defs[s.key] !== undefined) return;
@@ -4521,7 +4512,6 @@ var CUSTOM = {
     if(tel) out.push("Tel: " + telBonito);
     out.push("");
     if(mode === "llevar") out.push("🛍️ *Para llevar: paso a recogerlo*");
-    else if(mode === "mesa") out.push("🍽️ *Para comer en el restaurante*");
     else {
     out.push("🛵 *Entrega a domicilio*");
     if(addr) out.push(addr + (col ? ", col. " + col : ""));
@@ -4609,12 +4599,11 @@ var CUSTOM = {
         if(per){ if(!idx[per]) idx[per] = ++n; pi = idx[per]; }
         var nota = ((per ? "Para " + per : "") + (per && l.note ? " · " : "") + (l.note || "")).slice(0, 80);
         var el = JSON.parse(JSON.stringify(l.choices || {}));
-        if(mode === "mesa"){ delete el.salsas; delete el.salsasDonde; delete el.barra; }
         return { pid: l.id, nombre: it.name, persona: pi, qty: l.qty, elecciones: el, extras: l.extras || [], nota: nota, precio: lineUnit(l), mods: detailParts(l) };
       });
     }
     function paquete(){
-      var notas = (mode === "llevar" ? ["PARA LLEVAR: pasa a recoger"] : mode === "mesa" ? ["COMER EN EL RESTAURANTE"] : []).concat(quickNotes, [$("custNotes").value.trim()]).filter(Boolean).join(" · ");
+      var notas = (mode === "llevar" ? ["PARA LLEVAR: pasa a recoger"] : []).concat(quickNotes, [$("custNotes").value.trim()]).filter(Boolean).join(" · ");
       return {
         nombre: $("custName").value.trim(), telefono: $("custPhone").value.replace(/\D/g, ""), nota: notas, total: cartTotal(), items: lineasPos(),
         entrega: mode !== "domicilio" ? null : { calle: $("custAddress").value.trim(), colonia: $("custColonia").value.trim(), referencia: $("custRef").value.trim(), lat: custLoc ? Number(custLoc.lat) : null, lng: custLoc ? Number(custLoc.lng) : null }
@@ -4662,7 +4651,7 @@ var CUSTOM = {
     return o;
   })();
   var WA_NUMBER = "523113418872"; // 311 341 88 72 — WhatsApp y llamadas
-  var MODO_NOTA = {domicilio:"Las salsas van aparte.", llevar:"Recoges en Cam. Viejo a los Metates 81, Villas de Matatipac, 63059 Tepic. Las salsas van aparte.", mesa:"Te sirves las salsas en la mesa de salsas."};
+  var MODO_NOTA = {domicilio:"Las salsas van aparte.", llevar:"Recoges en Cam. Viejo a los Metates 81, Villas de Matatipac, 63059 Tepic. Las salsas van aparte."};
   function aplicarModo(m){
     mode = m; document.body.setAttribute("data-modo", m);
     document.querySelectorAll("[data-modo][role=radio]").forEach(function(b){ b.setAttribute("aria-checked", b.getAttribute("data-modo") === m ? "true" : "false"); });
@@ -4675,6 +4664,8 @@ var CUSTOM = {
   }
   document.querySelectorAll("[data-modo][role=radio]").forEach(function(b){ b.addEventListener("click", function(){ aplicarModo(b.getAttribute("data-modo")); }); });
   aplicarModo("domicilio");
+  var waWin = null;
+  function abreWa(url){ if(waWin && !waWin.closed){ waWin.location.href = url; } waWin = null; }
   function refreshWa(){
     if(!folio) return;
     $("btnWhats").setAttribute("href", "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(buildOrderText()));
@@ -4715,8 +4706,15 @@ var CUSTOM = {
       return;
     }
     }
+    if(!POS.listo){
+      waWin = window.open("", "_blank");
+      if(waWin) try{ waWin.opener = null; waWin.document.write("<p style='font:20px system-ui;padding:24px'>Preparando tu pedido…</p>"); }catch(e){}
+    }
     if(POS.activo() && !POS.listo){
-      POS.enviar().then(function(ok){ if(!ok){ POS.listo = true; try{ $("btnConfirm").click(); } finally { POS.listo = false; } } });
+      POS.enviar().then(function(ok){
+        if(ok){ abreWa($("posWhats").getAttribute("href")); return; }
+        POS.listo = true; try{ $("btnConfirm").click(); } finally { POS.listo = false; }
+      });
       return;
     }
     if(!folio){
@@ -4725,6 +4723,7 @@ var CUSTOM = {
     }
     $("folioText").textContent = folio;
     $("orderText").textContent = buildOrderText();
+    refreshWa(); abreWa($("btnWhats").getAttribute("href"));
     refreshWa();
     $("folioBox").classList.add("show");
     var oi = openInfo(), fc = $("folioClosed");
