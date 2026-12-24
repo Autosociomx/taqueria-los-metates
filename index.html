@@ -2849,7 +2849,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 var CUSTOM = {
     "taco": {priceKind:"taco", steps:[
       {key:"tortilla", short:"Tortilla", label:"¿De maíz o de harina?", type:"single", def:"maiz", options:[{v:"maiz", l:"De maíz"},{v:"harina", l:"De harina"}]},
-      {key:"carne", short:"Carne", label:"¿De qué carne?", type:"single", def:"asada", options:[{v:"asada", l:"Asada"},{v:"chorizo", l:"Chorizo"},{v:"mixto", l:"Mixto"}]}
+      {key:"carnes", short:"Carnes", label:"¿Cuántos de cada carne?", type:"conteo", unidad:"tacos", max:99, def:{asada:1}, hintText:"Reparte los tacos entre las carnes: el total debe ser el de los tacos que pediste. Los tacos van puros — las salsas siempre van aparte.", options:[{v:"asada", l:"Asada"},{v:"chorizo", l:"Chorizo"},{v:"mixto", l:"Mixto"}]}
         ].concat(salsasStepsSimple("el taco", "aparte", true))},
     "tortilla": {steps:[
       {key:"tortilla", short:"Tortilla", label:"¿De maíz o de harina?", type:"single", def:"maiz", options:[{v:"maiz", l:"De maíz"},{v:"harina", l:"De harina"}]}
@@ -3177,7 +3177,7 @@ var CUSTOM = {
   var HINT_IC = {taco:["🌽","🌾","·","🥩","chorizo"], tortilla:["🌽","🌾"], quesadilla:["🌽","🌾","·","🥩"], vampiro:["🧀","·","🥩","chorizo"]};
   var KW = [[/^tortilla/i,"🌾"],[/queso/i,"🧀"],[/carne|asada/i,"🥩"],[/arroz/i,"🍚"],[/frijol/i,"bean"],[/camar/i,"🍤"],[/philadelphia/i,"🧀"],[/aguacate|guacamole/i,"🥑"],[/chile/i,"🌶️"],[/chorizo/i,"chorizo"],[/salchicha/i,"salchicha"],[/papas/i,"🍟"],[/cheetos/i,"🔥"],[/jam[oó]n/i,"🥓"],[/huevo/i,"🥚"],[/jitomate/i,"🍅"],[/lechuga/i,"🥗"],[/aderezo/i,"🥫"],[/salsa/i,"🥣"]];
   var STEP_UI = {
-    tortilla:["🌽","¿Tortilla?"], carne:["🥩","¿Qué carne?"], queso:["🧀","¿Queso?"], base:["🍚","¿Qué base lleva?"], arroz:["🍚","¿Arroz?"],
+    tortilla:["🌽","¿Tortilla?"], carne:["🥩","¿Qué carne?"], carnes:["🥩","¿Cuántos de cada carne?"], queso:["🧀","¿Queso?"], base:["🍚","¿Qué base lleva?"], arroz:["🍚","¿Arroz?"],
     torta:["🥚","¿Torta de huevo?"], verdura:["🍅","Jitomate, cebolla y lechuga"], salsas:["🥣","Elige tus salsas"],
     salsasDonde:["🥣","¿Dónde van las salsas?"], relleno:["🥑","¿Philadelphia o aguacate?"], aderezo:["🌶️","Tu aderezo"], aderezoOpt:["🌶️","¿Aderezo?"], aderezos:["🌶️","Tus aderezos"],
     sabor:["🥤","¿De qué sabor?"], extras:["➕","¿Algo extra?"], tomar:["🥤","¿Algo de tomar?"], cantidad:["🔢","¿Cuántos?"],
@@ -3594,7 +3594,9 @@ var CUSTOM = {
      en el pedido en la línea «De la barra: …». El Burro Ixtlán no tiene paso de salsas: no monta barra. */
   /* Lo que el taco trae de la casa (pepino, rábanos y limón) llega ya marcado en la barra:
      el cliente solo quita lo que no quiere. Se pregunta una sola vez, en un solo lugar. */
-  var CASA_BARRA = {taco:["Pepino","Rábanos","Limón"], taconayar:["Pepino","Rábanos","Limón"]};
+  /* sin barra preseleccionada: el cliente elige lo que quiere, nada entra
+     escogido por la casa (corrección de la dueña, 24 dic 2026) */
+  var CASA_BARRA = {};
   var BSM_A_SALSA = {"salsa-suave":"suave", "salsa-enchilosa":"picante", "guacamole":"guacamole"};
   var BSM_DE_SALSA = {suave:"salsa-suave", picante:"salsa-enchilosa", guacamole:"guacamole"};
   var barraHost = null, barraApi = null, barraSession = 0, barraWrap = null;
@@ -3747,23 +3749,38 @@ var CUSTOM = {
     if(extrasAllowed(it)) list.push({key:"extras", kind:"extras"});
     if(extrasAllowed(it)) list.push({key:"tomar", kind:"tomar"});
     list.push({key:"cantidad", kind:"qty"});
-    /* tacos: el «¿cuántos?» abre el armado (voto de Miguel, 11 dic 2026).
-       Si son varios, se arman uno por uno: la tanda no pregunta «¿cuántos?» ni
-       «¿algo de tomar?» en cada taco, y el primero no repite lo de tomar. */
+    /* tacos: el «¿cuántos?» abre el pedido (voto de Miguel, 11 dic 2026).
+       Ya no se arman taco por taco (corrección de la dueña, 24 dic 2026): los tacos
+       van puros; solo se pregunta la tortilla de la tanda y cuántos van de cada
+       carne, y las salsas se eligen una sola vez y siempre van aparte. */
     if(it.custom === "taco"){
-      if(batch){
-        list = list.filter(function(e){ return e.kind !== "qty" && e.kind !== "tomar" && !(batch.done >= 1 && e.key === "salsas"); });
-      } else {
-        if(sheetQty > 1) list = list.filter(function(e){ return e.kind !== "tomar"; });
-        for(var qi = 0; qi < list.length; qi++){
-          if(list[qi].kind === "qty"){ var qe = list.splice(qi, 1)[0]; list.unshift(qe); break; }
-        }
+      if(sheetQty > 1) list = list.filter(function(e){ return e.kind !== "tomar"; });
+      for(var qi = 0; qi < list.length; qi++){
+        if(list[qi].kind === "qty"){ var qe = list.splice(qi, 1)[0]; list.unshift(qe); break; }
+      }
+    } else {
+      /* en todo lo demás, la cantidad va como paso 2: primero se elige de qué
+         será y después cuántos — ya no hasta el final (corrección de la
+         dueña, 24 dic 2026) */
+      for(var qj = 0; qj < list.length; qj++){
+        if(list[qj].kind === "qty"){ var qe2 = list.splice(qj, 1)[0]; list.splice(Math.min(1, list.length), 0, qe2); break; }
       }
     }
     return list;
   }
   function idxOf(list, key){ for(var i = 0; i < list.length; i++){ if(list[i].key === key) return i; } return 0; }
   function sheetUnit(){ return computeUnit(byId[sheetId], sheetChoices, Object.keys(sheetSel)); }
+  /* tacos por conteo: el total real de la tanda (cada carne a su precio según la
+     tortilla, más los extras por taco). Null si no aplica o aún no hay reparto. */
+  function tacoGroupsTotal(){
+    var it = byId[sheetId];
+    if(!it || it.custom !== "taco" || !sheetChoices.carnes) return null;
+    var tor = sheetChoices.tortilla || "maiz", tot = 0, n = 0;
+    ["asada", "chorizo", "mixto"].forEach(function(cn){ var k = sheetChoices.carnes[cn] || 0; n += k; tot += k * TACO_PRICES[tor][cn]; });
+    if(!n) return null;
+    var ex = 0; Object.keys(sheetSel).forEach(function(k){ ex += extraByKey[k].price; });
+    return tot + ex * n;
+  }
 
   function priceHint(s, o, it){
     var c = it.custom ? CUSTOM[it.custom] : null;
@@ -3818,11 +3835,11 @@ var CUSTOM = {
     } else if(s.type === "conteo"){
       var cnt = sheetChoices[s.key] || (sheetChoices[s.key] = {});
       var tot = function(){ var n = 0; s.options.forEach(function(o){ n += cnt[o.v] || 0; }); return n; };
-      box.insertAdjacentHTML("beforeend", hintHtml("Combínalos como quieras, hasta " + s.max + "."));
+      box.insertAdjacentHTML("beforeend", hintHtml(s.hintText || ("Combínalos como quieras, hasta " + s.max + ".")));
       var lista = document.createElement("div"); lista.className = "conteo";
       var nota = document.createElement("p"); nota.className = "conteo-tot";
       function pinta(){
-        nota.textContent = tot() + " de " + s.max + " aderezos";
+        nota.textContent = tot() + " de " + s.max + " " + (s.unidad || "aderezos");
         [].forEach.call(lista.querySelectorAll("[data-c]"), function(r){
           var v = r.getAttribute("data-c");
           r.querySelector("output").textContent = cnt[v] || 0;
@@ -3833,7 +3850,7 @@ var CUSTOM = {
       s.options.forEach(function(o){
         var r = document.createElement("div"); r.className = "conteo-row"; r.setAttribute("data-c", o.v);
         var ic = (OPT_IC[s.key] || {})[o.v] || [];
-        r.innerHTML = "<span class='conteo-l'>" + (ic.length ? em(ic[0]) + " " : "") + esc(o.l) + "</span>"
+        r.innerHTML = "<span class='conteo-l'>" + (ic.length ? em(ic[0]) + " " : "") + esc(o.l) + (s.key === "carnes" ? " <small>· " + money(TACO_PRICES[sheetChoices.tortilla || "maiz"][o.v]) + " c/u</small>" : "") + "</span>"
           + "<button type='button' class='qbtn menos' aria-label='Quitar uno de " + esc(o.l) + "'>" + sv("minus") + "</button>"
           + "<output class='qnum' aria-live='polite'>0</output>"
           + "<button type='button' class='qbtn plus mas' aria-label='Agregar uno de " + esc(o.l) + "'>" + sv("plus") + "</button>";
@@ -4012,10 +4029,10 @@ var CUSTOM = {
   function refreshNav(){
     var it = byId[sheetId], list = screensFor(it), idx = idxOf(list, wzKey), last = idx === list.length - 1;
     if(wzKey === "listo") return;
-    if(wzKey === "resumen"){ wzNav.classList.remove("has-back"); wzNext.innerHTML = sv("check") + "Guardar cambios · " + money(sheetUnit() * sheetQty); return; }
+    if(wzKey === "resumen"){ wzNav.classList.remove("has-back"); wzNext.innerHTML = sv("check") + "Guardar cambios · " + money(tacoGroupsTotal() !== null ? tacoGroupsTotal() : sheetUnit() * sheetQty); return; }
     if(editJump){ wzNav.classList.add("has-back"); wzNext.innerHTML = sv("check") + "Listo"; return; }
     wzNav.classList.toggle("has-back", idx > 0);
-    if(last) wzNext.innerHTML = sv("cart") + "Agregar · " + money(sheetUnit() * sheetQty);
+    if(last) wzNext.innerHTML = sv("cart") + "Agregar · " + money(tacoGroupsTotal() !== null ? tacoGroupsTotal() : sheetUnit() * sheetQty);
     else if(wzKey === "extras" && !Object.keys(sheetSel).length) wzNext.innerHTML = "Seguir sin extras" + sv("next");
     else if(wzKey === "tomar" && !sheetDrink) wzNext.innerHTML = "Nada de tomar" + sv("next");
     else wzNext.innerHTML = "Siguiente" + sv("next");
@@ -4029,6 +4046,18 @@ var CUSTOM = {
   function wzShow(entry, dir){
     wzKey = entry.key;
     wzTimerArmado = null;
+    /* tacos por conteo de carnes: la pantalla reparte exactamente los tacos pedidos;
+       si el reparto no suma la cantidad (recién abierta o cambió el «¿cuántos?»),
+       arranca todo en la carne elegida o en asada */
+    if(entry.key === "carnes" && byId[sheetId] && byId[sheetId].custom === "taco"){
+      entry.step.max = sheetQty;
+      var cc = sheetChoices.carnes, sm = cc ? ((cc.asada || 0) + (cc.chorizo || 0) + (cc.mixto || 0)) : 0;
+      if(!cc || sm !== sheetQty){
+        var baseC = sheetChoices.carne || "asada";
+        sheetChoices.carnes = {asada: 0, chorizo: 0, mixto: 0};
+        sheetChoices.carnes[baseC] = sheetQty;
+      }
+    }
     wzScreen.setAttribute("data-key", entry.key);
     wzScreen.className = "wz-screen";
     wzRender();
@@ -4123,10 +4152,45 @@ var CUSTOM = {
     render(); bump();
     return name;
   }
+  /* Tacos por grupos (corrección de la dueña, 24 dic 2026): un renglón por carne
+     con su cantidad y su precio; las salsas y los extras son de toda la tanda. */
+  function addTacoGroups(it, wasEdit){
+    var editPos = null;
+    if(editIdx !== null){
+      if(lines[editIdx] && lines[editIdx].id === sheetId){ lines.splice(editIdx, 1); editPos = editIdx; }
+      editIdx = null;
+    }
+    var antes = lines.length;
+    var keys = Object.keys(sheetSel), note = (sheetNote || "").trim();
+    var tor = sheetChoices.tortilla || "maiz", counts = sheetChoices.carnes || {}, totalN = 0;
+    ["asada", "chorizo", "mixto"].forEach(function(cn){
+      var n = counts[cn] || 0; if(!n) return;
+      totalN += n;
+      var ch = {tortilla: tor, carne: cn, salsas: (sheetChoices.salsas || []).slice(), salsasDonde: sheetChoices.salsasDonde || "aparte", barra: (sheetChoices.barra || []).slice()};
+      addLine(sheetId, n, keys, note, JSON.stringify(ch), sheetPersona);
+    });
+    if(!totalN){
+      var ch0 = {tortilla: tor, carne: sheetChoices.carne || "asada", salsas: (sheetChoices.salsas || []).slice(), salsasDonde: sheetChoices.salsasDonde || "aparte", barra: (sheetChoices.barra || []).slice()};
+      addLine(sheetId, sheetQty, keys, note, JSON.stringify(ch0), sheetPersona);
+      totalN = sheetQty;
+    }
+    if(sheetDrink && sheetDrink !== "nada"){
+      if(sheetDrink.indexOf("ref:") === 0) addLine("beb-refresco", 1, [], "", JSON.stringify({refresco: sheetDrink.slice(4)}), sheetPersona);
+      else if(sheetDrink.indexOf("jug:") === 0) addLine("beb-jugo", 1, [], "", JSON.stringify({jugo: sheetDrink.slice(4)}), sheetPersona);
+      else addLine(sheetDrink, 1, [], "", "{}", sheetPersona);
+    }
+    if(editPos !== null && lines.length > antes){
+      var block = lines.splice(antes, lines.length - antes);
+      lines.splice.apply(lines, [editPos, 0].concat(block));
+    }
+    render(); bump();
+    if(wasEdit){ closeLayerNow(); showToast(it.name + " actualizado"); return; }
+    showListo(it, totalN);
+  }
   function wzAdd(){
     var wasEdit = editIdx !== null;
     var it = byId[sheetId];
-    if(!wasEdit && it && it.custom === "taco" && (batch || sheetQty > 1)){ batchSaveTaco(it); return; }
+    if(it && it.custom === "taco"){ addTacoGroups(it, wasEdit); return; }
     var name = addCurrentToCart();
     if(wasEdit){ closeLayerNow(); showToast(name + " actualizado"); return; }
     showListo(it);
@@ -4306,6 +4370,10 @@ var CUSTOM = {
   $("wzBack").addEventListener("click", function(){ if(editJump){ showResumen(); return; } wzGo(-1); });
   wzNext.addEventListener("click", function(){
     var it = byId[sheetId], list = screensFor(it);
+    if(wzKey === "carnes"){
+      var ccN = sheetChoices.carnes || {}, smN = (ccN.asada || 0) + (ccN.chorizo || 0) + (ccN.mixto || 0);
+      if(smN !== sheetQty){ showToast("Van " + smN + " de " + sheetQty + " tacos: ajusta cuántos van de cada carne"); return; }
+    }
     if(wzKey === "resumen"){ wzAdd(); return; }
     if(editJump){ showResumen(); return; }
     if(idxOf(list, wzKey) === list.length - 1) wzAdd(); else wzGo(1);
