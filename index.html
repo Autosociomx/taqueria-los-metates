@@ -2047,7 +2047,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
     {id:'pepino',nombre:'Pepino',arte:'pepino',color:'#a8cf94'},
     {id:'rabanos',nombre:'Rábanos',arte:'rabanos',color:'#c8264a'},
     {id:'limon',nombre:'Limón',arte:'limon',color:'#7cb342'},
-    {id:'chiles-toreados',nombre:'Chiles toreados',arte:'chiles',color:'#2b3a1a'}
+    {id:'chiles-toreados',nombre:'Chiles toreados',arte:'chiles',color:'#2b3a1a'},
+    {id:'frijol',nombre:'Frijol',arte:'frijol',color:'#6f4520'}
   ];
 
   /* ---------------- utilidades ---------------- */
@@ -2306,6 +2307,10 @@ svg.leaflet-image-layer.leaflet-interactive path {
     suave:function(g,G,R){
       salsa(g,G,R,{c0:'#aa8130',c1:'#8d6a23',c2:'#63491a',vc:'rgba(236,196,100,.24)',vo:'rgba(64,40,8,.26)',motas:['#e8d28a','#f3e5ac','#58400f','#b99440'],nM:200,semilla:'#ecdca4',nS:46,aceite:'rgba(255,178,64,.42)',nA:18,calido:.1});
       cuchara(g,G,{x:-.05,y:.02,ang:.95,len:.54,hr:16,hw:4.8,carga:cargaSalsa('#b98e36','#96722a','#6a4e1a')});
+    },
+    frijol:function(g,G,R){
+      salsa(g,G,R,{c0:'#8a5a2b',c1:'#6f4520',c2:'#472a10',vc:'rgba(214,164,96,.22)',vo:'rgba(30,16,2,.28)',motas:['#a9743a','#5d3a17','#c1904e','#3c2410'],nM:220,semilla:'#caa06a',nS:30,aceite:'rgba(255,190,90,.3)',nA:12,calido:.08});
+      cuchara(g,G,{x:-.05,y:.02,ang:.95,len:.54,hr:16,hw:4.8,carga:cargaSalsa('#7d5024','#5d3a17','#40250d')});
     },
     enchilosa:function(g,G,R){
       salsa(g,G,R,{c0:'#524029',c1:'#3d2e1c',c2:'#251b10',vc:'rgba(140,96,48,.2)',vo:'rgba(8,5,0,.32)',motas:['#b8a678','#7a3a18','#150d05','#cfa84a'],nM:320,semilla:'#e0cf9c',nS:64,aceite:'rgba(186,104,34,.4)',nA:20,calido:.07});
