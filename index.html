@@ -3594,7 +3594,9 @@ var CUSTOM = {
      en el pedido en la línea «De la barra: …». El Burro Ixtlán no tiene paso de salsas: no monta barra. */
   /* Lo que el taco trae de la casa (pepino, rábanos y limón) llega ya marcado en la barra:
      el cliente solo quita lo que no quiere. Se pregunta una sola vez, en un solo lugar. */
-  var CASA_BARRA = {taco:["Pepino","Rábanos","Limón"], taconayar:["Pepino","Rábanos","Limón"]};
+  /* sin barra preseleccionada: el cliente elige lo que quiere, nada entra
+     escogido por la casa (corrección de la dueña, 24 dic 2026) */
+  var CASA_BARRA = {};
   var BSM_A_SALSA = {"salsa-suave":"suave", "salsa-enchilosa":"picante", "guacamole":"guacamole"};
   var BSM_DE_SALSA = {suave:"salsa-suave", picante:"salsa-enchilosa", guacamole:"guacamole"};
   var barraHost = null, barraApi = null, barraSession = 0, barraWrap = null;
