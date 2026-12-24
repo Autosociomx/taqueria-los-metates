@@ -3756,6 +3756,13 @@ var CUSTOM = {
       for(var qi = 0; qi < list.length; qi++){
         if(list[qi].kind === "qty"){ var qe = list.splice(qi, 1)[0]; list.unshift(qe); break; }
       }
+    } else {
+      /* en todo lo demás, la cantidad va como paso 2: primero se elige de qué
+         será y después cuántos — ya no hasta el final (corrección de la
+         dueña, 24 dic 2026) */
+      for(var qj = 0; qj < list.length; qj++){
+        if(list[qj].kind === "qty"){ var qe2 = list.splice(qj, 1)[0]; list.splice(Math.min(1, list.length), 0, qe2); break; }
+      }
     }
     return list;
   }
