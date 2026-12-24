@@ -677,7 +677,7 @@ textarea{min-height:76px;resize:vertical}
 section.barra-band{background:linear-gradient(180deg,#f2c47c 0%,#eab96a 55%,#e2a855 100%);color:#2b1c0d;padding:28px 0 32px;margin-top:34px;border-top:6px solid #c98f3d;border-bottom:6px solid #c98f3d}
 .barra-band .sec-h{color:#2b1c0d}
 .barra-band .barra-demo{margin-top:14px;min-height:260px}
-.barra-sub{margin:18px 0 8px;line-height:1.25}.barra-sub:first-child{margin-top:4px}.barra-sub b{display:block;font-size:1.08rem;font-weight:800}.barra-sub small{display:block;color:var(--ink2);font-size:.9rem;margin-top:2px}.conteo{display:grid;gap:10px;margin-top:6px}.conteo-row{display:flex;align-items:center;gap:10px;background:var(--surface2);border:2px solid var(--line);border-radius:18px;padding:10px 12px}.conteo-l{flex:1;font-weight:800;line-height:1.2}.conteo-row .qbtn:disabled{opacity:.35}.conteo-row .qbtn{width:46px;height:46px;min-height:46px;box-shadow:0 3px 0 var(--edge)}.conteo-row .qnum{font-size:2.2rem;min-width:38px}.conteo-tot{margin-top:10px;font-weight:800;color:var(--ink2);text-align:center}
+.barra-sub{margin:18px 0 8px;line-height:1.25}.barra-sub:first-child{margin-top:4px}.barra-sub b{display:block;font-size:1.08rem;font-weight:800}.barra-sub small{display:block;color:var(--ink2);font-size:.9rem;margin-top:2px}.barra-nota{margin:0 0 10px;font-weight:700;font-size:.92rem;color:var(--ink2);background:var(--surface2);border:1.5px dashed var(--line);border-radius:12px;padding:10px 12px;line-height:1.35}.conteo{display:grid;gap:10px;margin-top:6px}.conteo-row{display:flex;align-items:center;gap:10px;background:var(--surface2);border:2px solid var(--line);border-radius:18px;padding:10px 12px}.conteo-l{flex:1;font-weight:800;line-height:1.2}.conteo-row .qbtn:disabled{opacity:.35}.conteo-row .qbtn{width:46px;height:46px;min-height:46px;box-shadow:0 3px 0 var(--edge)}.conteo-row .qnum{font-size:2.2rem;min-width:38px}.conteo-tot{margin-top:10px;font-weight:800;color:var(--ink2);text-align:center}
 #btnSeguir{display:none}body.en-checkout #btnSeguir{display:inline-flex;margin:0 0 12px}body.en-checkout header.hero,body.en-checkout>section,body.en-checkout footer,body.en-checkout .cartbar{display:none!important}body.en-checkout main>section:not(#pedido){display:none!important}body.en-checkout main>:not(.wrap),body.en-checkout main .wrap>:not(#pedido){display:none!important}body.en-checkout main{padding-bottom:40px}
 .barra-atajos{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .barra-atajos button{border:2px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:999px;padding:8px 14px;font-weight:800;font-size:.88rem;box-shadow:0 3px 0 var(--edge);transition:transform .08s,box-shadow .08s}
@@ -3008,7 +3008,7 @@ var CUSTOM = {
             if(arr.length) parts.push("Salsas líquidas: " + arr.map(function(v){ return optLabel(s, v); }).join(", "));
             else parts.push("Sin salsas líquidas");
             var barraB = choices.barra || [];
-            if(barraB.length) parts.push("De la barra: " + barraB.join(", "));
+            if(barraB.length) parts.push("De la barra (" + (choices.barraDonde === "aparte" ? "aparte" : "dentro del burro") + "): " + barraB.join(", "));
           } else {
             /* tacos, quesadillas y demás: líquidas cortas en su línea y la barra en la suya,
                para que el mensaje no llegue revuelto (corrección de Miguel, 11 dic 2026) */
@@ -3589,6 +3589,8 @@ var CUSTOM = {
       });
       /* tazones extra de la barra de Claude (pico de gallo, cebolla, etc.): van en su propia línea del pedido */
       if(c.steps.some(function(s){ return s.key==="salsas"; })) ch.barra = (CASA_BARRA[it.custom] || []).slice();
+      /* la verdura de la barra del burro va dentro, salvo que el cliente elija aparte */
+      if(it.custom && BURRO_CUSTOMS[it.custom]) ch.barraDonde = "adentro";
     }
     return ch;
   }
@@ -3625,6 +3627,30 @@ var CUSTOM = {
       [].forEach.call(g.children, function(b){
         b.disabled = !hay;
         b.setAttribute("aria-pressed", hay && sheetChoices.salsasDonde === b.getAttribute("data-v") ? "true" : "false");
+      });
+    }
+    box._pinta = pinta; pinta();
+    return box;
+  }
+  /* Dónde va la verdura de la barra en los burros: la elige el cliente, con el aviso
+     que dictó la dueña (24 dic 2026). Sin verdura elegida, los botones se apagan. */
+  function barraDondeSeg(){
+    if(!sheetChoices.barraDonde) sheetChoices.barraDonde = "adentro";
+    var box = document.createElement("div"); box.className = "donde-seg";
+    box.innerHTML = "<p>¿Dónde va la verdura de la barra?</p><div role='group' aria-label='Dónde va la verdura de la barra'></div>";
+    var g = box.lastChild;
+    [{v:"adentro", l:"Dentro del burro", e:"🌯"},{v:"aparte", l:"Aparte", e:"🥣"}].forEach(function(o){
+      var b = document.createElement("button"); b.type = "button"; b.setAttribute("data-v", o.v);
+      b.innerHTML = em(o.e) + "<span>" + o.l + "</span>";
+      b.addEventListener("click", function(){ sheetChoices.barraDonde = o.v; pinta(); sheetUpdate(); });
+      g.appendChild(b);
+    });
+    function pinta(){
+      var hay = (sheetChoices.barra || []).length > 0;
+      box.classList.toggle("off", !hay);
+      [].forEach.call(g.children, function(b){
+        b.disabled = !hay;
+        b.setAttribute("aria-pressed", hay && sheetChoices.barraDonde === b.getAttribute("data-v") ? "true" : "false");
       });
     }
     box._pinta = pinta; pinta();
@@ -3700,10 +3726,12 @@ var CUSTOM = {
         sheetUpdate();
       }
     });
+    var segB = null;
     window.BarraSalsas.montar(hostB, {
       encabezado:false, items:resto, seleccion:iniB,
       alCambiar:function(sel){
         sheetChoices.barra = sel.map(function(x){ return x.nombre; });
+        if(segB && segB._pinta) segB._pinta();
         sheetUpdate();
       }
     });
@@ -3727,6 +3755,10 @@ var CUSTOM = {
     atajos.appendChild(bTodas); atajos.appendChild(bSin);
     wrap.appendChild(atajos); wrap.appendChild(hostL);
     wrap.appendChild(titulo("De la barra", "Cebolla, cilantro, nopales y más: toca lo que quieras"));
+    var notaBarra = document.createElement("p"); notaBarra.className = "barra-nota";
+    notaBarra.textContent = "Recuerda elegir si la verdura de la barra irá dentro de tu burro o aparte";
+    wrap.appendChild(notaBarra);
+    segB = barraDondeSeg(); wrap.appendChild(segB);
     wrap.appendChild(hostB);
     barraWrap = wrap;
     return wrap;
